@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>将棋道場 — CPU対戦・本将棋オンライン</title>
+    <meta
+      name="description"
+      content="ブラウザですぐにCPUと本格的な本将棋対戦ができる無料Webサイト。入門・初級・中級・上級の4段階思考AI、日本語棋譜、待った、ヒント、木製駒音、来客数カウンターを搭載。"
+    />
+    <meta property="og:title" content="将棋道場 — CPU対戦・本将棋オンライン" />
+    <meta
+      property="og:description"
+      content="本榧盤と黄楊駒の質感で楽しむ本格CPU将棋対戦。入門〜上級の4段階AI・棋譜・ヒント・待った対応。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pg-darksan.github.io/shogi/" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700;800&family=Shippori+Mincho:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("shogi_theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.setAttribute("data-theme", saved);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand" id="brand-link">
+          <span class="brand-seal" aria-hidden="true">将</span>
+          <span class="brand-titles">
+            <h1 class="brand-title">将棋道場</h1>
+            <span class="brand-sub">CPU対戦・本将棋</span>
+          </span>
+        </a>
+
+        <div class="header-right">
+          <div class="header-counter" id="header-counter" title="この将棋道場への来客数">
+            <span class="header-counter-item">
+              <span>来客</span>
+              <span class="counter-num" id="header-visitor-count">--</span>
+            </span>
+            <span class="header-counter-divider header-counter-today-wrap" aria-hidden="true"></span>
+            <span class="header-counter-item header-counter-today-wrap">
+              <span>本日</span>
+              <span class="counter-num" id="header-today-count">--</span>
+            </span>
+          </div>
+
+          <div class="header-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-sound-toggle"
+              aria-pressed="true"
+              title="駒音のオン・オフを切り替え"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <span class="icon-btn-label" id="sound-toggle-label">駒音 ON</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-theme-toggle"
+              title="昼（和紙）／夜（黒檀）テーマ切替"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+              <span class="icon-btn-label" id="theme-toggle-label">夜モード</span>
+            </button>
+
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-open-rules"
+              title="遊び方とルールを見る"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="icon-btn-label">ルール</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" id="top">
+      <div class="container">
+        <div class="arena-grid">
+          <!-- 左カラム：将棋盤・駒台・クイック操作 -->
+          <section class="board-column" aria-label="将棋盤と対局エリア">
+            <!-- 上側対局者バー (デフォルト: CPU 後手) -->
+            <div class="player-strip" id="top-player-strip">
+              <div class="player-identity">
+                <span class="player-mark" id="top-player-mark" aria-hidden="true">☖</span>
+                <span class="player-name" id="top-player-name">CPU（中級）</span>
+                <span class="player-tag" id="top-player-role">後手</span>
+              </div>
+              <div class="player-status" id="top-player-status"></div>
+            </div>
+
+            <!-- 上側駒台 -->
+            <div class="komadai" id="top-komadai" aria-label="相手の持ち駒">
+              <span class="komadai-label" aria-hidden="true">持駒</span>
+              <div class="komadai-pieces" id="top-hand-pieces"></div>
+            </div>
+
+            <!-- 9×9 本榧将棋盤 -->
+            <div class="board-stage">
+              <div class="shogi-board-frame">
+                <div class="board-coords-top" id="board-coords-top" aria-hidden="true"></div>
+                <div class="board-body-row">
+                  <div class="shogi-grid-wrap">
+                    <span class="board-star s1" aria-hidden="true"></span>
+                    <span class="board-star s2" aria-hidden="true"></span>
+                    <span class="board-star s3" aria-hidden="true"></span>
+                    <span class="board-star s4" aria-hidden="true"></span>
+                    <div
+                      class="shogi-grid"
+                      id="shogi-board"
+                      role="grid"
+                      aria-label="9かける9の将棋盤"
+                    ></div>
+                  </div>
+                  <div class="board-coords-right" id="board-coords-right" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 下側駒台 -->
+            <div class="komadai" id="bottom-komadai" aria-label="あなたの持ち駒">
+              <span class="komadai-label" aria-hidden="true">持駒</span>
+              <div class="komadai-pieces" id="bottom-hand-pieces"></div>
+            </div>
+
+            <!-- 下側対局者バー (デフォルト: あなた 先手) -->
+            <div class="player-strip is-turn" id="bottom-player-strip">
+              <div class="player-identity">
+                <span class="player-mark" id="bottom-player-mark" aria-hidden="true">☗</span>
+                <span class="player-name" id="bottom-player-name">あなた</span>
+                <span class="player-tag" id="bottom-player-role">先手</span>
+              </div>
+              <div class="player-status" id="bottom-player-status"></div>
+            </div>
+
+            <!-- ヒント通知バナー -->
+            <div class="hint-banner" id="hint-banner" hidden role="status" aria-live="polite">
+              <span id="hint-banner-text"></span>
+              <button type="button" class="hint-dismiss" id="btn-dismiss-hint" aria-label="ヒントを閉じる">×</button>
+            </div>
+
+            <!-- クイック操作バー -->
+            <div class="quick-actions">
+              <button type="button" class="action-btn btn-primary" id="btn-new-game">
+                新規対局
+              </button>
+              <button type="button" class="action-btn" id="btn-undo" disabled>
+                待った
+              </button>
+              <button type="button" class="action-btn" id="btn-hint">
+                ヒント
+              </button>
+              <button type="button" class="action-btn" id="btn-flip">
+                盤面反転
+              </button>
+              <button type="button" class="action-btn btn-danger" id="btn-resign">
+                投了
+              </button>
+            </div>
+          </section>
+
+          <!-- 右カラム：対局設定・形勢・棋譜・HisatorNotebook広告 -->
+          <aside class="side-column" aria-label="対局設定・棋譜・スポンサー">
+            <!-- 対局設定 & 戦績 -->
+            <section class="panel" aria-labelledby="panel-settings-title">
+              <div class="panel-header">
+                <h2 class="panel-title" id="panel-settings-title">対局設定</h2>
+                <span class="panel-meta" id="ply-counter">0手目</span>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">CPUの強さ</span>
+                <div class="segmented" id="level-selector" role="group" aria-label="CPUの強さ選択">
+                  <button type="button" class="seg-btn" data-level="1" id="level-btn-1">入門</button>
+                  <button type="button" class="seg-btn" data-level="2" id="level-btn-2">初級</button>
+                  <button type="button" class="seg-btn is-active" data-level="3" id="level-btn-3">中級</button>
+                  <button type="button" class="seg-btn" data-level="4" id="level-btn-4">上級</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <span class="control-label">あなたの手番</span>
+                <div class="segmented cols-3" id="side-selector" role="group" aria-label="先手・後手選択">
+                  <button type="button" class="seg-btn is-active" data-side="sente" id="side-btn-sente">☗ 先手</button>
+                  <button type="button" class="seg-btn" data-side="gote" id="side-btn-gote">☖ 後手</button>
+                  <button type="button" class="seg-btn" data-side="random" id="side-btn-random">おまかせ</button>
+                </div>
+              </div>
+
+              <!-- 形勢判断バー -->
+              <div class="eval-box" aria-label="現在の形勢判断">
+                <div class="eval-labels">
+                  <span>☗ 先手</span>
+                  <span class="eval-verdict" id="eval-verdict">互角</span>
+                  <span>後手 ☖</span>
+                </div>
+                <div class="eval-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="eval-track">
+                  <div class="eval-fill-sente" id="eval-fill-sente"></div>
+                </div>
+              </div>
+
+              <!-- 個人戦績 -->
+              <div class="record-row" aria-label="あなたの対局戦績">
+                <div class="record-cell">
+                  <span class="record-num" id="rec-wins">0</span>
+                  <span class="record-label">勝ち</span>
+                </div>
+                <div class="record-cell">
+                  <span class="record-num" id="rec-losses">0</span>
+                  <span class="record-label">負け</span>
+                </div>
+                <div class="record-cell">
+                  <span class="record-num" id="rec-draws">0</span>
+                  <span class="record-label">千日手</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 棋譜パネル -->
+            <section class="panel" aria-labelledby="panel-kifu-title">
+              <div class="panel-header">
+                <h2 class="panel-title" id="panel-kifu-title">棋譜</h2>
+                <span class="panel-meta" id="kifu-count-label">0手</span>
+              </div>
+              <div class="kifu-list" id="kifu-list" aria-live="polite">
+                <div class="kifu-empty">まだ指し手がありません</div>
+              </div>
+              <div class="kifu-actions">
+                <button type="button" class="mini-btn" id="btn-copy-kifu">棋譜をコピー</button>
+              </div>
+            </section>
+
+            <!-- PR / スポンサー広告カード (hisator-notebook.com) -->
+            <a
+              href="https://hisator-notebook.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="sponsor-card"
+              id="sponsor-ad-side"
+              aria-label="PR: HisatorNotebook 公式サイトを開く"
+            >
+              <span class="pr-tag">PR・スポンサー</span>
+              <div class="sponsor-head">
+                <div class="sponsor-icon">
+                  <img
+                    src="https://hisator-notebook.com/images/icon_round.png"
+                    alt="HisatorNotebook アイコン"
+                    loading="lazy"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+                  />
+                  <span style="display:none; place-items:center; width:100%; height:100%; font-family:var(--font-serif); font-size:1.2rem;">H</span>
+                </div>
+                <div>
+                  <h3 class="sponsor-name">HisatorNotebook</h3>
+                  <p class="sponsor-tagline">マップもノートも動画も 1 つに</p>
+                </div>
+              </div>
+              <p class="sponsor-desc">
+                マインドマップ・PDF書き込み・動画学習・3大AI連携（ChatGPT / Gemini / Claude）を統合。将棋の定跡ツリー整理や棋譜研究ノートにも最適です。
+              </p>
+              <div class="sponsor-chips">
+                <span class="sponsor-chip">Windows / Android</span>
+                <span class="sponsor-chip">無料プランあり</span>
+                <span class="sponsor-chip">4画面分割</span>
+              </div>
+              <span class="sponsor-cta">
+                <span>hisator-notebook.com を見る</span>
+                <span aria-hidden="true">→</span>
+              </span>
+            </a>
+          </aside>
+        </div>
+
+        <!-- ボトム・ワイド広告バナー (hisator-notebook.com) -->
+        <section class="wide-ad-section" aria-label="スポンサー紹介">
+          <a
+            href="https://hisator-notebook.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="wide-ad-banner"
+            id="sponsor-ad-bottom"
+          >
+            <div class="wide-ad-left">
+              <div class="wide-ad-icon">
+                <img
+                  src="https://hisator-notebook.com/images/icon_round.png"
+                  alt="HisatorNotebook"
+                  loading="lazy"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+                />
+                <span style="display:none; place-items:center; width:100%; height:100%; font-family:var(--font-serif); font-size:1.35rem; font-weight:800;">HN</span>
+              </div>
+              <div class="wide-ad-copy">
+                <div class="wide-ad-top">
+                  <span class="pr-tag">PR</span>
+                  <h2 class="wide-ad-title">HisatorNotebook — オールインワン AI ワークスペース</h2>
+                </div>
+                <p class="wide-ad-sub">
+                  定跡研究のマインドマップ化、対局動画の広告なし集中視聴、PDF・Markdownメモまで1つのアプリで完結（Windows / Android 対応）。
+                </p>
+              </div>
+            </div>
+            <div class="wide-ad-right">
+              <span class="wide-ad-domain">hisator-notebook.com</span>
+              <span class="wide-ad-btn">公式サイトへ →</span>
+            </div>
+          </a>
+        </section>
+      </div>
+    </main>
+
+    <!-- フッター & 来客数カウンター銘板 -->
+    <footer class="site-footer">
+      <div class="container">
+        <section class="visitor-ledger" id="visitor-ledger" aria-labelledby="ledger-title">
+          <div class="ledger-head">
+            <h2 class="ledger-title" id="ledger-title">道場来客帳（来客数カウンター）</h2>
+            <span class="counter-status-badge" id="counter-status-badge">集計中...</span>
+          </div>
+          <div class="ledger-grid">
+            <div class="ledger-stat">
+              <span class="ledger-stat-label">累計来客数</span>
+              <div class="ledger-stat-value">
+                <span id="footer-total-visits">000,000</span><span class="ledger-stat-unit">名</span>
+              </div>
+            </div>
+            <div class="ledger-stat">
+              <span class="ledger-stat-label">本日の来客数（JST）</span>
+              <div class="ledger-stat-value">
+                <span id="footer-today-visits">--</span><span class="ledger-stat-unit">名</span>
+              </div>
+            </div>
+            <div class="ledger-stat">
+              <span class="ledger-stat-label">累計対局数</span>
+              <div class="ledger-stat-value">
+                <span id="footer-total-games">--</span><span class="ledger-stat-unit">局</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="footer-bottom">
+          <span>© 2026 将棋道場 (PG-Darksan) — ブラウザ完結・本将棋CPU対戦</span>
+          <div class="footer-links">
+            <a href="https://hisator-notebook.com/" target="_blank" rel="noopener noreferrer">HisatorNotebook (PR)</a>
+            <a href="https://pg-darksan.github.io/" target="_blank" rel="noopener noreferrer">Darksan Works</a>
+            <a href="https://github.com/PG-Darksan/shogi" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- 成り / 不成 選択モーダル -->
+    <div class="modal-backdrop" id="promo-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="promo-modal-title">
+        <div class="modal-header">
+          <h2 class="modal-title" id="promo-modal-title">駒を成りますか？</h2>
+          <button type="button" class="mini-btn" id="btn-promo-cancel">キャンセル</button>
+        </div>
+        <div class="promo-choices">
+          <button type="button" class="promo-choice-btn is-promote" id="btn-choose-promote">
+            <div class="promo-preview" id="promo-preview-yes"></div>
+            <span class="promo-label">成る</span>
+          </button>
+          <button type="button" class="promo-choice-btn" id="btn-choose-unpromote">
+            <div class="promo-preview" id="promo-preview-no"></div>
+            <span class="promo-label">不成（そのまま）</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 終局結果モーダル -->
+    <div class="modal-backdrop" id="result-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="result-modal-heading">
+        <span class="result-badge" id="result-modal-badge">終局</span>
+        <h2 class="result-heading" id="result-modal-heading">対局終了</h2>
+        <p class="result-detail" id="result-modal-detail"></p>
+        <div class="modal-actions">
+          <button type="button" class="action-btn" id="btn-result-close">盤面を振り返る</button>
+          <button type="button" class="action-btn btn-primary" id="btn-result-rematch">もう一度対局</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ルール・遊び方モーダル -->
+    <div class="modal-backdrop" id="rules-modal" hidden>
+      <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+        <div class="modal-header">
+          <h2 class="modal-title" id="rules-modal-title">将棋道場の遊び方・搭載ルール</h2>
+          <button type="button" class="mini-btn" id="btn-close-rules">閉じる</button>
+        </div>
+        <ul class="rules-list">
+          <li><strong>基本操作：</strong>盤上の自分の駒（または持ち駒）をクリックすると、移動・打ち可能なマスが表示されます。行き先をクリックして指してください。</li>
+          <li><strong>成り：</strong>敵陣（相手側から3段以内）に入る・出る・内で動く時に「成る / 不成」を選べます。行き所のない駒（最奥段の歩・香、最奥2段の桂）は自動的に成ります。</li>
+          <li><strong>本将棋の反則完全対応：</strong>二歩、打ち歩詰め、行き所のない駒の打ち、王手放置は自動で防止されます。同一局面4回の千日手（連続王手の千日手を含む）も判定します。</li>
+          <li><strong>4段階のCPU思考AI：</strong>「入門」から探索深度・定跡・囲い評価を備えた「上級」まで、バックグラウンド（Web Worker）で快適に思考します。</li>
+          <li><strong>ヒント &amp; 待った：</strong>迷った時は「ヒント」でAIのおすすめ手を確認できます。「待った」で自分の直前の手番まで戻すことも可能です。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./js/shogi-engine.js"></script>
+    <script src="./js/shogi-ai.js"></script>
+    <script src="./js/sound.js"></script>
+    <script src="./js/counter.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
