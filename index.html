@@ -6,12 +6,12 @@
     <title>将棋道場 — CPU対戦・本将棋オンライン</title>
     <meta
       name="description"
-      content="ブラウザですぐにCPUと本格的な本将棋対戦ができる無料Webサイト。入門・初級・中級・上級の4段階思考AI、日本語棋譜、待った、ヒント、木製駒音、来客数カウンターを搭載。"
+      content="ブラウザで遊べる無料のCPU将棋。4段階の思考AI、日本語棋譜、待った、ヒント、木製駒音、来客数カウンター付き"
     />
     <meta property="og:title" content="将棋道場 — CPU対戦・本将棋オンライン" />
     <meta
       property="og:description"
-      content="本榧盤と黄楊駒の質感で楽しむ本格CPU将棋対戦。入門〜上級の4段階AI・棋譜・ヒント・待った対応。"
+      content="本榧盤と黄楊駒の質感のCPU将棋。入門〜上級の4段階AI・棋譜・ヒント・待った対応"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://pg-darksan.github.io/shogi/" />
@@ -261,7 +261,7 @@
                 <span class="panel-meta" id="kifu-count-label">0手</span>
               </div>
               <div class="kifu-list" id="kifu-list" aria-live="polite">
-                <div class="kifu-empty">まだ指し手がありません</div>
+                <div class="kifu-empty">指し手なし</div>
               </div>
               <div class="kifu-actions">
                 <button type="button" class="mini-btn" id="btn-copy-kifu">棋譜をコピー</button>
@@ -390,11 +390,11 @@
           <button type="button" class="mini-btn" id="btn-close-rules">閉じる</button>
         </div>
         <ul class="rules-list">
-          <li><strong>基本操作：</strong>盤上の自分の駒（または持ち駒）をクリックすると、移動・打ち可能なマスが表示されます。行き先をクリックして指してください。</li>
-          <li><strong>成り：</strong>敵陣（相手側から3段以内）に入る・出る・内で動く時に「成る / 不成」を選べます。行き所のない駒（最奥段の歩・香、最奥2段の桂）は自動的に成ります。</li>
-          <li><strong>本将棋の反則完全対応：</strong>二歩、打ち歩詰め、行き所のない駒の打ち、王手放置は自動で防止されます。同一局面4回の千日手（連続王手の千日手を含む）も判定します。</li>
-          <li><strong>4段階のCPU思考AI：</strong>「入門」から探索深度・定跡・囲い評価を備えた「上級」まで、バックグラウンド（Web Worker）で快適に思考します。</li>
-          <li><strong>ヒント &amp; 待った：</strong>迷った時は「ヒント」でAIのおすすめ手を確認できます。「待った」で自分の直前の手番まで戻すことも可能です。</li>
+          <li><strong>基本操作：</strong>盤上の自分の駒（または持ち駒）をクリックすると、移動・打てるマスが表示される。行き先をクリックして指す。</li>
+          <li><strong>成り：</strong>敵陣（相手側から3段以内）に入る・出る・内で動く時に「成る / 不成」を選べる。行き所のない駒（最奥段の歩・香、最奥2段の桂）は自動的に成る。</li>
+          <li><strong>本将棋の反則完全対応：</strong>二歩、打ち歩詰め、行き所のない駒の打ち、王手放置は自動で防止。同一局面4回の千日手（連続王手の千日手を含む）も判定する。</li>
+          <li><strong>4段階のCPU思考AI：</strong>「入門」から、探索深度・定跡・囲い評価を備えた「上級」まで。思考はバックグラウンド（Web Worker）で行う。</li>
+          <li><strong>ヒント &amp; 待った：</strong>「ヒント」でAIのおすすめ手を確認でき、「待った」で自分の直前の手番まで戻せる。</li>
         </ul>
       </div>
     </div>

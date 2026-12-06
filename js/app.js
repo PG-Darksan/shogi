@@ -349,7 +349,7 @@
       return {
         winner,
         reason: "詰み",
-        detail: `${state.history.length}手までで詰みとなり、${winnerName}の勝ちです。`,
+        detail: `${state.history.length}手で詰み。${winnerName}の勝ち`,
       };
     }
 
@@ -375,14 +375,14 @@
         return {
           winner,
           reason: "連続王手の千日手（反則）",
-          detail: `${violatorName}による連続王手の千日手のため、反則負けとなりました。`,
+          detail: `${violatorName}の連続王手の千日手により反則負け`,
         };
       }
 
       return {
         winner: null,
         reason: "千日手",
-        detail: `同一局面が4回出現したため、${state.history.length}手で千日手（引き分け）となりました。`,
+        detail: `同一局面4回出現、${state.history.length}手で千日手（引き分け）`,
       };
     }
 
@@ -412,12 +412,12 @@
     els.resultBadge.className = "result-badge";
     if (result.winner === state.humanSide) {
       els.resultBadge.classList.add("is-win");
-      els.resultHeading.textContent = "あなたの勝ちです！";
+      els.resultHeading.textContent = "あなたの勝ち";
     } else if (result.winner === null) {
       els.resultHeading.textContent = "千日手（引き分け）";
     } else {
       els.resultBadge.classList.add("is-lose");
-      els.resultHeading.textContent = "CPUの勝ちです";
+      els.resultHeading.textContent = "CPUの勝ち";
     }
     els.resultDetail.textContent = result.detail;
     els.resultModal.hidden = false;
@@ -464,7 +464,7 @@
       .catch(() => {
         state.isThinking = false;
         renderAll();
-        showToast("思考処理でエラーが発生しました。もう一度お試しください。");
+        showToast("思考処理でエラー。もう一度試す");
       });
   }
 
@@ -473,7 +473,7 @@
     if (state.gameOver || state.isThinking || state.pos.turn !== state.humanSide) return;
     state.isThinking = true;
     renderQuickActions();
-    showHintBanner("AIがおすすめ手を考えています...");
+    showHintBanner("AIが思考中...");
 
     const myReqAtStart = state.requestId + 1;
     requestAISearch(state.pos, 3, { isHint: true, timeMs: 650 })
@@ -549,7 +549,7 @@
     state.legalMoves = E.generateLegalMoves(state.pos, false);
 
     renderAll();
-    showToast("待ったをしました");
+    showToast("待ったを実行");
 
     // 戻した先がCPUの手番ならCPUに再思考させる
     if (state.pos.turn !== state.humanSide) {
@@ -868,7 +868,7 @@
     els.kifuCountLabel.textContent = `${total}手`;
 
     if (total === 0) {
-      els.kifuList.innerHTML = `<div class="kifu-empty">まだ指し手がありません</div>`;
+      els.kifuList.innerHTML = `<div class="kifu-empty">指し手なし</div>`;
       return;
     }
 
@@ -954,7 +954,7 @@
 
     els.btnNewGame.addEventListener("click", () => {
       startNewGame(true);
-      showToast("新しい対局を開始しました");
+      showToast("新しい対局を開始");
     });
 
     els.btnUndo.addEventListener("click", undoMove);
@@ -978,14 +978,14 @@
       finishGame({
         winner: state.humanSide ^ 1,
         reason: "投了",
-        detail: `${state.history.length}手で投了しました。CPU（${AI.LEVELS[state.level].name}）の勝ちです。`,
+        detail: `${state.history.length}手で投了。CPU（${AI.LEVELS[state.level].name}）の勝ち`,
       });
     });
 
     // 棋譜コピー
     els.btnCopyKifu.addEventListener("click", () => {
       if (state.history.length === 0) {
-        showToast("コピーする棋譜がまだありません");
+        showToast("コピーする棋譜なし");
         return;
       }
       const header = [
@@ -1000,10 +1000,10 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard
           .writeText(text)
-          .then(() => showToast("棋譜をクリップボードにコピーしました"))
-          .catch(() => showToast("コピーに失敗しました"));
+          .then(() => showToast("棋譜をコピーした"))
+          .catch(() => showToast("コピー失敗"));
       } else {
-        showToast("このブラウザでは自動コピーに対応していません");
+        showToast("このブラウザは自動コピー非対応");
       }
     });
 
