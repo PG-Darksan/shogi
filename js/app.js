@@ -989,7 +989,7 @@
         return;
       }
       const header = [
-        `# 将棋道場 棋譜 (https://pg-darksan.github.io/shogi/)`,
+        `# 将棋道場 棋譜 (https://shogi.hisator-notebook.com/)`,
         `先手：${state.humanSide === E.SENTE ? "あなた" : "CPU(" + AI.LEVELS[state.level].name + ")"}`,
         `後手：${state.humanSide === E.GOTE ? "あなた" : "CPU(" + AI.LEVELS[state.level].name + ")"}`,
         `手数：${state.history.length}手`,

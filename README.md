@@ -2,7 +2,7 @@
 
 ブラウザだけで本格的な本将棋のCPU対戦を楽しめる静的Webサイトです（ビルド不要・純粋 HTML / CSS / JavaScript）。
 
-- **公開URL（GitHub Pages）**: https://pg-darksan.github.io/shogi/
+- **公開URL（GitHub Pages）**: https://shogi.hisator-notebook.com/
 
 ## 主な機能
 
